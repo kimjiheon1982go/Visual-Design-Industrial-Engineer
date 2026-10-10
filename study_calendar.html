@@ -280,13 +280,14 @@ function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function sameDay(a,b){return iso(a)===iso(b);}
 
-// ---- 날짜별 큐레이션: 월~토는 진도, 일요일은 복습일 ----
+// ---- 날짜별 큐레이션: 시작일부터 6일 진도 + 7일째 복습일 반복 ----
 const days = [];
 let cIdx = 0;
-for(let d=new Date(START); d<=TARGET; d=addDays(d,1)){
+let dayIdx = 0;
+for(let d=new Date(START); d<=TARGET; d=addDays(d,1), dayIdx++){
   const dow = d.getDay(); // 0=Sun
   let entry = {date:new Date(d), dow};
-  if(dow===0){
+  if(dayIdx % 7 === 6){   // 시작일 기준 7일째마다 복습일
     entry.rest = true;
     entry.tag = '복습일';
   } else if(cIdx < CURRICULUM.length){
@@ -409,7 +410,7 @@ function renderMonths(){
     const rows = list.map(e=>{
       const isToday = sameDay(e.date, todayObj);
       if(e.rest){
-        return `<div class="day-row ${isToday?'today':''} ${e.dow===0?'sun':''}">
+        return `<div class="day-row ${isToday?'today':''} ${e.rest?'sun':''}">
           <div class="d-date"><b>${e.date.getDate()}</b>${dayNamesKo[e.dow]}</div>
           <div class="d-main">
             <div class="d-topline"><span class="d-dot dot-복습일"></span><span class="d-tag">복습·휴식</span></div>
